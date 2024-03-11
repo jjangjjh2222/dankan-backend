@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dankan.core.home.repository.HomeMapper">
+    <resultMap id="homeMap" type="hashMap">
+        <id column="ID" property="id"/>
+        <id column ="HOME_SER" property="homeSer"/>
+        <result column ="HOME_ZIP_CD" property="homeZipCd"/>
+        <result column ="HOME_ADDR" property="homeAddr"/>
+        <result column ="HOME_ROAD_ADDR" property="homeRoadAddr"/>
+        <result column ="HOME_G" property="homeG"/>
+        <result column ="PER" property="per"/>
+        <result column ="NAME" property="name"/>
+        <result column ="INID" property="inid"/>
+        <result column ="INDT" property="indt"/>
+        <result column ="UPID" property="upid"/>
+        <result column ="UPDT" property="updt"/>
+        <result column ="QRY_CNT" property="qryCnt"/>
+        <result column ="LIK_CNT" property="likCnt"/>
+        <result column ="DEL_YN" property="delYn"/>
+        <result column ="HOME_TOTAL" property="homeTotal"/>
+        <result column ="HOME_TRFC" property="homeTrfc"/>
+        <result column ="HOME_CLEAN" property="homeClean"/>
+        <result column ="HOME_FCLTY" property="homeFclty"/>
+        <result column ="HOME_ENVRN" property="homeEnvrn"/>
+        <result column ="CNTN" property="cntn"/>
+        <result column ="FILE_TYP1" property="fileTyp1"/>
+        <result column ="FILE_TYP2" property="fileTyp2"/>
+        <result column ="FILE_TYP3" property="fileTyp3"/>
+        <result column ="FILE_PATH1" property="filePath1"/>
+        <result column ="FILE_PATH2" property="filePath2"/>
+        <result column ="FILE_PATH3" property="filePath3"/>
+    </resultMap>
+    <insert id="save">
+        insert into DK_HOME (HOME_SER, HOME_ZIP_CD, HOME_ADDR, HOME_ROAD_ADDR, HOME_G, PER, NAME, INID, INDT, UPID, UPDT, QRY_CNT, LIK_CNT, DEL_YN,
+                             HOME_TOTAL, HOME_TRFC, HOME_CLEAN, HOME_FCLTY, HOME_ENVRN, CNTN, FILE_TYP1, FILE_TYP2, FILE_TYP3,
+                             FILE_PATH1, FILE_PATH2, FILE_PATH3)
+        values (#{homeSer},#{homeZipCd},#{homeAddr},#{homeRoadAddr},#{homeG},#{per},#{name},#{inid},#{indt},#{upid},#{updt},#{qryCnt},#{likCnt},#{delYn},
+                #{homeTotal},#{homeTrfc},#{homeClean},#{homeFclty},#{homeEnvrn},
+                #{cntn},#{fileTyp1},#{fileTyp2},#{fileTyp3},#{filePath1},#{filePath2},#{filePath3})
+    </insert>
+
+    <select id="findHomes" parameterType="hashmap" resultMap="homeMap">
+        select
+            ID, HOME_SER, HOME_ZIP_CD, HOME_ADDR, HOME_ROAD_ADDR, HOME_G, PER, NAME, INDT, UPID, UPDT, QRY_CNT, LIK_CNT, DEL_YN,
+            HOME_TOTAL, HOME_TRFC, HOME_CLEAN, HOME_FCLTY, HOME_ENVRN, CNTN, FILE_TYP1, FILE_TYP2, FILE_TYP3,
+            FILE_PATH1, FILE_PATH2, FILE_PATH3,
+        (SELECT NIME FROM DK_USER_MAS U WHERE U.CIF_NO = M.INID) AS INID
+        from DK_HOME M
+        <where>
+            <if test="homeAddr != null and homeAddr != ''">
+                HOME_ADDR like CONCAT('%', #{homeAddr},'%') or HOME_ROAD_ADDR like CONCAT('%', #{homeAddr},'%')
+            </if>
+            <if test="name != null">
+                AND NAME like CONCAT('%', #{name}, '%')
+            </if>
+            <if test="homeZipCd != null">
+                AND HOME_ZIP_CD = #{homeZipCd}
+            </if>
+            <if test="search != null and search != ''">
+                AND HOME_ADDR REGEXP #{search}
+            </if>
+        </where>
+        <choose>
+            <when test="orderBy != null and orderBy != ''">
+                ORDER BY INDT #{orderBy}
+            </when>
+            <otherwise> ORDER BY INDT DESC</otherwise>
+        </choose>
+        <if test="limit != null and limit &gt; 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <select id="findById" resultType="com.dankan.core.home.entity.Home">
+        select * from DK_HOME where HOME_SER = #{id} limit 1
+    </select>
+
+    <select id="findGroupHomes" parameterType="hashmap" resultMap="homeMap">
+        select
+        NAME, MAX(HOME_SER) as HOME_SER, MAX(HOME_ADDR) as HOME_ADDR, MAX(INDT) as INDT,
+        SUM(HOME_TOTAL) as HOME_TOTAL, MAX(FILE_PATH1) as FILE_PATH1, COUNT(NAME) as PER
+        from DK_HOME M
+        <where>
+            <if test="homeAddr != null">
+                HOME_ADDR like CONCAT('%', #{homeAddr},'%') or HOME_ROAD_ADDR like CONCAT('%', #{homeAddr},'%')
+            </if>
+            <if test="name != null">
+                AND NAME like CONCAT('%', #{name}, '%')
+            </if>
+            <if test="homeZipCd != null">
+                AND HOME_ZIP_CD = #{homeZipCd}
+            </if>
+            <if test="search != null and search != ''">
+                AND HOME_ADDR REGEXP #{search}
+            </if>
+        </where>
+        GROUP BY NAME
+        <choose>
+            <when test="orderBy != null and orderBy != ''">
+                ORDER BY INDT #{orderBy}
+            </when>
+            <otherwise> ORDER BY INDT DESC</otherwise>
+        </choose>
+        <if test="limit != null and limit &gt; 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <delete id="delete">
+        delete from DK_HOME where HOME_SER = #{homeSer}
+    </delete>
+
+    <update id="stopHome" parameterType="hashmap">
+        update DK_HOME set DEL_YN = #{delYn}
+        where HOME_SER = #{homeSer}
+    </update>
+
+
+</mapper>

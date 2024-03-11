@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dankan.core.like.repository.LikeMapper">
+    <resultMap id="LikeMap" type="hashMap">
+        <id column ="ID" property="id"/>
+        <id column="HOME_SER" property="homeSer"/>
+        <id column ="CIF_NO" property="cifNo"/>
+        <result column ="LIK_YN" property="likYn"/>
+        <result column ="INDT" property="indt"/>
+    </resultMap>
+    <insert id="save">
+        insert into DK_LIKE (HOME_SER, CIF_NO, LIK_YN, INDT)
+        values (#{homeSer},#{cifNo},#{likYn},#{indt})
+    </insert>
+
+    <select id="findObj" parameterType="hashmap" resultMap="LikeMap">
+        select * from DK_LIKE WHERE HOME_SER = #{homeSer} order by INDT desc
+    </select>
+
+    <select id="findLike" resultType="com.dankan.core.like.entity.Like">
+        select * from DK_LIKE
+                 where CIF_NO = #{cifNo}
+                   and HOME_SER = #{homeSer} limit 1
+    </select>
+
+    <delete id="delete">
+        delete from DK_LIKE where CIF_NO = #{cifNo} and HOME_SER = #{homeSer}
+    </delete>
+
+    <update id="updateHomeCount">
+        UPDATE DK_HOME FROM
+        SET LIK_CNT = (SELECT COUNT(*) FROM DK_LIKE WHERE HOME_SER = #{homeSer})
+        WHERE HOME_SER = #{homeSer}
+    </update>
+
+</mapper>

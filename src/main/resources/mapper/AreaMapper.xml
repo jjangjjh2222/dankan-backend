@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dankan.core.area.repository.AreaMapper">
+    <resultMap id="areaMap" type="hashMap">
+        <id column ="ID" property="id"/>
+        <id column ="CIF_NO" property="cifNo"/>
+        <result column ="TITLE" property="title"/>
+        <result column ="AREA_SEQ" property="areaSeq"/>
+        <result column ="HOME_ZIP_CD" property="homeZipCd"/>
+        <result column ="UNIV_ZIP_CD" property="univZipCd"/>
+        <result column ="INDT" property="indt"/>
+        <result column ="UPDT" property="updt"/>
+        <result column ="DEL_YN" property="delYn"/>
+    </resultMap>
+    <insert id="save">
+        insert into DK_USER_AREA (CIF_NO, TITLE, AREA_SEQ, HOME_ZIP_CD, UNIV_ZIP_CD, INDT, UPDT, DEL_YN)
+        values (#{cifNo},#{title},#{areaSeq},#{homeZipCd},#{univZipCd},#{indt},#{updt},#{delYn})
+    </insert>
+
+    <select id="findObj" parameterType="hashmap" resultMap="areaMap">
+        select * from DK_USER_AREA
+    </select>
+
+    <select id="findById" resultType="com.dankan.core.area.entity.Area">
+        select * from DK_USER_AREA where CIF_NO = #{cifNo} ORDER BY ID DESC limit 1
+    </select>
+
+    <update id="updateUserUnivArea" parameterType="hashmap">
+        update DK_USER_AREA set UNIV_ZIP_CD = #{univZipCd}
+        where CIF_NO = #{cifNo}
+    </update>
+
+    <update id="updateUserAddrArea" parameterType="hashmap">
+        update DK_USER_AREA set HOME_ZIP_CD = #{homeZipCd}
+        where CIF_NO = #{cifNo}
+    </update>
+
+</mapper>

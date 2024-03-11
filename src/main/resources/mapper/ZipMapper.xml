@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dankan.core.zip.repository.ZipMapper">
+    <resultMap id="zipMap" type="hashMap">
+        <id column ="ZIP_CD" property="zipCd"/>
+        <result column ="REG1" property="reg1"/>
+        <result column ="REG2" property="reg2"/>
+        <result column ="REG3" property="reg3"/>
+    </resultMap>
+    <insert id="save">
+
+    </insert>
+
+    <select id="findZip" parameterType="hashmap" resultMap="zipMap">
+        select * from DK_ZIP
+        <where>
+            <if test="reg1 != null and reg2 == null">
+                REG1 = #{reg1} AND REG3 = ""
+            </if>
+            <if test="reg1 != null and reg2 != null">
+                REG1 = #{reg1}
+            </if>
+            <if test="reg2 != null">
+                AND REG2 = #{reg2} /*AND REG3 != ""*/
+            </if>
+            <if test="reg3 != null">
+                AND REG3 = #{reg3}
+            </if>
+            <if test="search != null and search != ''">
+                REG1 like CONCAT('%', #{search}, '%') OR REG2 like CONCAT('%', #{search}, '%') OR REG3 like CONCAT('%', #{search}, '%')
+            </if>
+        </where>
+    </select>
+    <select id="findById" resultType="com.dankan.core.zip.entity.Zip">
+        select * from DK_ZIP where zipCd = #{id} limit 1
+    </select>
+</mapper>

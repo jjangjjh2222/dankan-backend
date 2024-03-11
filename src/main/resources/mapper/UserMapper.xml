@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dankan.core.user.repository.UserMapper">
+    <!--useGeneratedKeys="true" keyProperty="id"-->
+    <resultMap id="userMap" type="hashMap">
+        <id column ="ID" property="id"/>
+        <id column ="CIF_NO" property="cifNo"/>
+        <result column ="EMAIL" property="email"/>
+        <result column ="STAT" property="stat"/>
+        <result column ="NAME" property="name"/>
+        <result column ="NIME" property="nime"/>
+        <result column ="PWD" property="pwd"/>
+        <result column ="PWD_ERR" property="pwdErr"/>
+        <result column ="HOME_ZIP_CD" property="homeZipCd"/>
+        <result column ="UNIV_ZIP_CD" property="univZipCd"/>
+        <result column ="SSO" property="sso"/>
+        <result column="POINT" property="point"/>
+        <result column ="TERM_YN" property="termYn"/>
+        <result column ="INDT" property="indt"/>
+    </resultMap>
+
+
+    <insert id="save">
+        insert into DK_USER_MAS (CIF_NO, EMAIL, STAT, NAME, NIME, PWD, PWD_ERR, HOME_ZIP_CD, UNIV_ZIP_CD,
+                                 SSO, POINT, TERM_YN, INDT)
+        values (#{cifNo},#{email},#{stat},#{name},#{nime},#{pwd},#{pwdErr},#{homeZipCd},#{univZipCd},#{sso},#{point},#{termYn},${indt})
+    </insert>
+
+    <select id="findUsers" parameterType="hashmap" resultMap="userMap">
+        SELECT
+        CIF_NO, NAME, NIME, POINT, STAT, INDT,
+        (SELECT UNIV_NAME FROM DK_UNIV U WHERE U.UNIV_CODE = M.UNIV_ZIP_CD) AS UNIV_ZIP_CD,
+        (SELECT UNIV_ADDR FROM DK_UNIV U WHERE U.UNIV_CODE = M.UNIV_ZIP_CD) AS HOME_ZIP_CD
+        FROM DK_USER_MAS M
+        <where>
+            <if test="cifNo != null">
+                M.CIF_NO like CONCAT('%', #{cifNo}, '%')
+            </if>
+            <if test="name != null and name !=''">
+                M.NIME like CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultType="com.dankan.core.user.entity.User">
+        /*select EMAIL, NAME, NIME, POINT*/
+        SELECT
+            CIF_NO, NAME, NIME, POINT, STAT, INDT,
+            (SELECT UNIV_NAME FROM DK_UNIV U WHERE U.UNIV_CODE = M.UNIV_ZIP_CD) AS UNIV_ZIP_CD,
+            (SELECT UNIV_ADDR FROM DK_UNIV U WHERE U.UNIV_CODE = M.UNIV_ZIP_CD) AS HOME_ZIP_CD
+        FROM DK_USER_MAS M WHERE M.CIF_NO = #{cifNo} limit 1
+    </select>
+    <select id="findKakaoById" resultType="com.dankan.core.user.entity.User">
+        /*select EMAIL, NAME, NIME, POINT*/
+        SELECT
+            CIF_NO, NAME, NIME, POINT, STAT, INDT, EMAIL,
+            (SELECT UNIV_NAME FROM DK_UNIV U WHERE U.UNIV_CODE = M.UNIV_ZIP_CD) AS UNIV_ZIP_CD,
+            (SELECT UNIV_ADDR FROM DK_UNIV U WHERE U.UNIV_CODE = M.UNIV_ZIP_CD) AS HOME_ZIP_CD
+        FROM DK_USER_MAS M WHERE M.EMAIL = #{email} limit 1
+    </select>
+
+    <select id="existsByUsername" resultType="boolean" parameterType="String">
+        SELECT COUNT(*) > 0 FROM DK_USER_MAS WHERE nime = #{nime}
+    </select>
+
+    <select id="existsByUserKakao" resultType="boolean" parameterType="String">
+        SELECT COUNT(*) > 0 FROM DK_USER_MAS WHERE email = #{email}
+    </select>
+
+    <select id="findUniv" resultType="com.dankan.core.univ.entity.Univ">
+        select * from DK_UNIV
+        where UNIV_CODE = #{univCode} limit 1
+    </select>
+
+    <update id="updateUserUniv" parameterType="hashmap">
+        update DK_USER_MAS set UNIV_ZIP_CD = #{univZipCd}
+        where CIF_NO = #{cifNo}
+    </update>
+
+    <update id="incrementPoint" parameterType="hashmap">
+        update DK_USER_MAS set POINT = POINT + #{point}
+        where CIF_NO = #{cifNo}
+    </update>
+
+    <update id="decrementPoint" parameterType="hashmap">
+        update DK_USER_MAS set POINT = POINT - #{point}
+        where CIF_NO = #{cifNo}
+    </update>
+
+    <delete id="delete">
+        delete from DK_USER_MAS where CIF_NO = #{cifNo}
+    </delete>
+
+    <update id="stopUser" parameterType="hashmap">
+        update DK_USER_MAS set STAT = #{stat}
+        where CIF_NO = #{cifNo}
+    </update>
+
+</mapper>

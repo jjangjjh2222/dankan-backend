@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dankan.core.univ.repository.UnivMapper">
+    <resultMap id="univMap" type="hashMap">
+        <id column ="UNIV_CODE" property="univCode"/>
+        <id column ="UNIV_ENME" property="univEnme"/>
+        <result column ="UNIV_NAME" property="univName"/>
+        <result column ="UNIV_ZIP_CD" property="univZipCd"/>
+        <result column ="UNIV_ADDR" property="univAddr"/>
+        <result column ="UNIV_ADDR" property="univAddr"/>
+        <result column ="USE_YN" property="useYn"/>
+    </resultMap>
+    <insert id="save">
+        insert into DK_UNIV (UNIV_CODE, UNIV_NAME, UNIV_ENME, UNIV_ZIP_CD, UNIV_ADDR, INID, INDT, UPID, UPDT, USE_YN)
+        values (#{univCode},#{univName},#{univEnme},#{univZipCd},#{univAddr},#{inid},#{indt},#{upid},#{updt},#{useYn})
+    </insert>
+
+    <select id="findUniv" parameterType="hashmap" resultMap="univMap">
+        select * from DK_UNIV
+        <where>
+            <if test="univName != null and univName != '' ">
+                UNIV_NAME like CONCAT('%', #{univName}, '%')
+            </if>
+            <if test="univAddr != null and univAddr != ''">
+                UNIV_ADDR like CONCAT('%', #{univAddr}, '%')
+            </if>
+        </where>
+    </select>
+    <select id="findById" resultType="com.dankan.core.univ.entity.Univ">
+        select * from DK_UNIV where UNIV_CODE = #{id} limit 1
+    </select>
+
+    <delete id="delete">
+        delete from DK_UNIV where UNIV_CODE = #{univCode}
+    </delete>
+
+    <update id="stopUniv" parameterType="hashmap">
+        update DK_UNIV set USE_YN = #{useYn}
+        where UNIV_CODE = #{univCode}
+    </update>
+
+</mapper>

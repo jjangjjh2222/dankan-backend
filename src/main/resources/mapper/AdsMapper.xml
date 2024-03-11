@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dankan.core.ads.repository.AdsMapper">
+    <resultMap id="adsMap" type="hashMap">
+        <id column ="ADS_SER" property="adsSer"/>
+        <result column ="TITLE" property="title"/>
+        <result column ="SUB_TITLE" property="subTitle"/>
+        <result column ="DEEP_LINK" property="deppLink"/>
+        <result column ="FILE_TYP" property="fileTyp"/>
+        <result column ="FILE_PATH" property="filePath"/>
+        <result column ="ICON_PATH" property="iconPath"/>
+        <result column ="STDT" property="stdt"/>
+        <result column ="EDDT" property="eddt"/>
+        <result column ="INID" property="inid"/>
+        <result column ="INDT" property="indt"/>
+        <result column ="UPID" property="upid"/>
+        <result column ="UPDT" property="updt"/>
+        <result column ="USE_YN" property="useYn"/>
+
+    </resultMap>
+    <insert id="save">
+        insert into DK_ADS (ADS_SER, TITLE, SUB_TITLE, DEEP_LINK, FILE_TYP, FILE_PATH, ICON_PATH, STDT, EDDT, INID, INDT, UPID, UPDT, USE_YN)
+        values (#{adsSer},#{title},#{subTitle},#{deppLink},#{fileTyp},#{filePath},#{iconPath},#{stdt},#{eddt},#{inid},#{indt},#{upid},#{updt},#{useYn})
+    </insert>
+
+    <select id="findAds" parameterType="hashmap" resultMap="adsMap">
+        select * from DK_ADS
+        <where>
+            <if test="useYn != null">
+                USE_YN = #{useYn}
+            </if>
+        </where>
+    </select>
+    <select id="findById" resultType="com.dankan.core.ads.entity.Ads">
+        select * from DK_ADS where ADS_SER = #{id} limit 1
+    </select>
+</mapper>
